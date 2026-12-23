@@ -22,12 +22,12 @@ jobs:
             -storepass 123456 -keypass 123456 \
             -dname "CN=Turabi, OU=App, O=Turabi, L=GJ, S=GJ, C=IN"
       - run: bubblewrap init --manifest=https://turabitrading-netizen.github.io/Turabi-Trade-Automation/manifest.json --yes
-       env:
+      - env:
           BUBBLEWRAP_KEYSTORE_PATH: ${{ github.workspace }}/release.keystore
           BUBBLEWRAP_KEYSTORE_ALIAS: turabi
           BUBBLEWRAP_KEYSTORE_PASSWORD: 123456
           BUBBLEWRAP_KEY_PASSWORD: 123456
-      - run: bubblewrap build --skipPwaValidation
+        run: bubblewrap build --skipPwaValidation
       - uses: actions/upload-artifact@v4
         with:
           name: Turabi-APK
