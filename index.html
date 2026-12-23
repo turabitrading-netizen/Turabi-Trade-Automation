@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123c2c">
+  <meta name="description" content="Turabi Trade Automation — paper trading and risk dashboard">
+  <title>Turabi- Trade- Automation</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">T</div>
+      <div><strong>Turabi- Trade- Automation</strong><small id="marketStatus">● SIMULATED MARKET</small></div>
+    </div>
+    <div class="top-actions">
+      <button id="langToggle" class="btn btn-ghost" type="button">हिन्दी</button>
+      <button id="modeToggle" class="btn btn-gold" type="button">PAPER MODE</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="notice">
+      <strong data-i18n="demoTitle">Simulation only</strong>
+      <span data-i18n="demoText">Prices and fills are simulated. No real order is sent from this app.</span>
+    </section>
+
+    <section class="stats-grid" aria-label="Account summary">
+      <article class="stat-card"><span data-i18n="availableMargin">Available margin</span><b id="marginValue">₹ 1,00,000</b><small data-i18n="paperFunds">Paper funds</small></article>
+      <article class="stat-card"><span data-i18n="dayPnl">Day P&amp;L</span><b id="pnlValue" class="positive">₹ 0.00</b><small id="pnlPercent">0.00%</small></article>
+      <article class="stat-card"><span data-i18n="openRisk">Open risk</span><b id="riskValue">₹ 0.00</b><small data-i18n="atStopLoss">At stop-loss</small></article>
+      <article class="stat-card"><span data-i18n="riskStatus">Risk status</span><b id="riskStatusValue">UNLOCKED</b><small id="riskStatusHint">Within daily limits</small></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><h2 data-i18n="watchlist">Market watch</h2><p data-i18n="watchHint">Illustrative simulated prices — not exchange quotes</p></div><span class="live-dot">● <span data-i18n="simLive">SIM LIVE</span></span></div>
+      <div id="watchlist" class="watch-grid"></div>
+    </section>
+
+    <div class="main-grid">
+      <section class="panel order-panel">
+        <div class="section-head"><div><h2 data-i18n="fastOrder">Fast order</h2><p data-i18n="orderHint">Paper execution with risk checks</p></div><span class="tag" id="orderModeTag">PAPER</span></div>
+        <form id="orderForm">
+          <div class="form-grid">
+            <label><span data-i18n="symbol">Symbol</span><input id="symbol" list="symbolList" value="NIFTY50" required><datalist id="symbolList"><option>NIFTY50</option><option>BANKNIFTY</option><option>SENSEX</option><option>RELIANCE</option><option>INFY</option></datalist></label>
+            <label><span data-i18n="product">Product</span><select id="product"><option value="MIS">MIS — Intraday</option><option value="CNC">CNC — Delivery</option></select></label>
+            <label><span data-i18n="side">Side</span><select id="side"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label>
+            <label><span data-i18n="quantity">Quantity</span><input id="quantity" type="number" min="1" step="1" value="1" required></label>
+            <label><span data-i18n="entryPrice">Entry price (₹)</span><input id="entryPrice" type="number" min="0.05" step="0.05" placeholder="Auto from watchlist"></label>
+            <label><span data-i18n="slMode">Stop-loss mode</span><select id="slMode"><option value="amount">₹ Amount</option><option value="percent">% Percent</option><option value="price">Price</option></select></label>
+            <label><span data-i18n="slValue">Stop-loss value</span><input id="slValue" type="number" min="0.01" step="0.01" value="30"></label>
+            <label><span data-i18n="targetMode">Target mode</span><select id="targetMode"><option value="amount">₹ Amount</option><option value="percent">% Percent</option><option value="price">Price</option></select></label>
+            <label><span data-i18n="targetValue">Target value</span><input id="targetValue" type="number" min="0.01" step="0.01" value="60"></label>
+            <label class="check-label"><input id="trailing" type="checkbox"><span data-i18n="trailingSL">Enable trailing SL</span></label>
+          </div>
+          <div class="rr-strip"><span><span data-i18n="riskReward">Risk : Reward</span> <b id="rrValue">1 : 2.00</b></span><span id="slPreview">SL —</span><span id="targetPreview">Target —</span></div>
+          <div class="button-row"><button class="btn btn-buy" type="submit" data-i18n="placeBuy">Place paper order</button><button id="closeAll" class="btn btn-outline" type="button" data-i18n="closeAll">Close all</button></div>
+          <p class="tiny" data-i18n="orderDisclaimer">Orders are simulated locally. Validate every strategy before risking capital.</p>
+        </form>
+      </section>
+
+      <section class="panel risk-panel">
+        <div class="section-head"><div><h2 data-i18n="dailyRisk">Daily risk limit</h2><p data-i18n="riskHint">New orders lock when a limit is hit</p></div><span class="shield">◆</span></div>
+        <label><span data-i18n="maxDailyLoss">Maximum daily loss (₹)</span><input id="maxLoss" type="number" min="1" value="2000"></label>
+        <label><span data-i18n="maxDailyProfit">Daily profit lock (₹, optional)</span><input id="maxProfit" type="number" min="0" value="5000"></label>
+        <div class="risk-meter"><div id="riskMeterFill"></div></div>
+        <div class="risk-foot"><span data-i18n="lossUsed">Loss used</span><b id="lossUsed">₹ 0 / ₹ 2,000</b></div>
+        <button id="saveRisk" class="btn btn-outline full" type="button" data-i18n="saveLimits">Save risk limits</button>
+        <p class="tiny" data-i18n="riskReset">Limits and day P&amp;L are tracked by local device date.</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="section-head"><div><h2 data-i18n="positions">Open positions</h2><p data-i18n="positionHint">Mark-to-simulated-market P&amp;L</p></div><b id="positionCount">0</b></div>
+      <div class="table-wrap"><table><thead><tr><th data-i18n="symbol">Symbol</th><th data-i18n="product">Product</th><th data-i18n="qty">Qty</th><th data-i18n="avg">Avg.</th><th data-i18n="ltp">LTP</th><th data-i18n="sl">SL</th><th data-i18n="target">Target</th><th data-i18n="pnl">P&amp;L</th><th></th></tr></thead><tbody id="positionsBody"><tr><td colspan="9" class="empty" data-i18n="noPositions">No open positions</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><h2 data-i18n="history">Order history</h2><p data-i18n="historyHint">Saved on this device</p></div><button id="exportCsv" class="btn btn-outline btn-small" type="button" data-i18n="exportCSV">Export CSV</button></div>
+      <div class="table-wrap"><table><thead><tr><th data-i18n="time">Time</th><th data-i18n="symbol">Symbol</th><th data-i18n="side">Side</th><th data-i18n="product">Product</th><th data-i18n="qty">Qty</th><th data-i18n="price">Price</th><th data-i18n="status">Status</th><th data-i18n="pnl">P&amp;L</th></tr></thead><tbody id="historyBody"><tr><td colspan="8" class="empty" data-i18n="noHistory">No orders yet</td></tr></tbody></table></div>
+    </section>
+
+    <footer><span>Turabi- Trade- Automation</span><span data-i18n="footerText">Paper trading • Local device storage • Not investment advice</span></footer>
+  </main>
+
+  <dialog id="liveDialog" class="modal">
+    <form method="dialog">
+      <h2 data-i18n="liveConfirmTitle">LIVE mode is not connected</h2>
+      <p data-i18n="liveConfirmText">This build has no broker endpoint. No live order can be placed. Connect an approved secure backend and complete broker/regulatory checks before enabling execution.</p>
+      <div class="modal-actions"><button class="btn btn-outline" value="cancel" data-i18n="cancel">Cancel</button><button id="ackLive" class="btn btn-gold" value="ok" data-i18n="understand">I understand</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
