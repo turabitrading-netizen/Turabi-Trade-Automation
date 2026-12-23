@@ -1,0 +1,28 @@
+name: Make APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm install -g @bubblewrap/cli
+      - run: keytool -genkeypair -v -keystore release.keystore -alias turabi -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Turabi, OU=App, O=Turabi, L=GJ, S=GJ, C=IN"
+      - run: bubblewrap init --manifest=https://turabitrading-netizen.github.io/Turabi-Trade-Automation/manifest.json --yes
+      - env:
+          BUBBLEWRAP_KEYSTORE_PATH: ${{ github.workspace }}/release.keystore
+          BUBBLEWRAP_KEYSTORE_ALIAS: turabi
+          BUBBLEWRAP_KEYSTORE_PASSWORD: 123456
+          BUBBLEWRAP_KEY_PASSWORD: 123456
+        run: bubblewrap build --skipPwaValidation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: My-APK
+          path: app-release-signed.apk
